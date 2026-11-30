@@ -4,7 +4,6 @@ d3.csv(`${dataPath}national_annual.csv`, d => ({
     year: d["Calendar year"],
     hospitalisations: +d.Hospitalisations,
 })).then(data => {
-    console.log("National data:", data);
     nationalData = data;
     drawNationalChart(data);
     drawNationalChangeChart(data);
@@ -18,17 +17,6 @@ let nationalData = [];
 let firstNationsData = [];
 let firstNationsAgeData = [];
 let activePage = "national";
-
-const stateDisplayNames = {
-    ACT: "ACT",
-    NSW: "New South Wales",
-    NT: "Northern Territory",
-    Qld: "Queensland",
-    SA: "South Australia",
-    Tas: "Tasmania",
-    Vic: "Victoria",
-    WA: "Western Australia"
-};
 
 const metricChangeText = (current, previous, previousYear) => {
     if (previous == null || previousYear < 2011) return "First year available";
@@ -213,7 +201,6 @@ d3.csv(`${dataPath}state_trends.csv`, d => ({
     state: d.state,
     hospitalisations: +d.hospitalisations
 })).then(data => {
-    console.log("State data:", data);
     stateData = data;
     drawStateChart(data);
     drawStateTrendChart(data);
@@ -225,7 +212,6 @@ d3.csv(`${dataPath}road_user_trends.csv`, d => ({
     roadUser: d["Road user group"],
     hospitalisations: +d.Hospitalisations
 })).then(data => {
-    console.log("Road-user data:", data);
     roadUserData = data;
     drawRoadUserChart(data);
     drawRoadUserTrendChart(data, +d3.select("#year-filter").property("value"));
@@ -238,7 +224,6 @@ d3.csv(`${dataPath}age_severity.csv`, d => ({
     sex: d.Sex,
     hospitalisations: +d.Hospitalisations
 })).then(data => {
-    console.log("Age data:", data);
     ageData = data;
     const selectedSex = d3.select("#age-sex-filter").property("value") || "All";
     updateAgeChartTitle(+d3.select("#year-filter").property("value"), selectedSex);
@@ -252,7 +237,6 @@ d3.csv(`${dataPath}first_nations_trends.csv`, d => ({
     status: d["First Nations status"],
     hospitalisations: +d.Hospitalisations
 })).then(data => {
-    console.log("First Nations data:", data);
     firstNationsData = data;
     drawFirstNationsChart(data);
     renderMetricCards();

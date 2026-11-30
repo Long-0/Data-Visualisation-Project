@@ -72,16 +72,6 @@ const drawStateChart = (data, selectedYear = 2021) => {
 
 const drawStateTrendChart = data => {
     d3.select("#state-trend-chart").html("");
-    const stateNames = {
-        ACT: "ACT",
-        NSW: "New South Wales",
-        NT: "Northern Territory",
-        Qld: "Queensland",
-        SA: "South Australia",
-        Tas: "Tasmania",
-        Vic: "Victoria",
-        WA: "Western Australia"
-    };
     const years = [2011, 2021];
     const stateCodes = [...new Set(data
         .filter(row => row.year === 2021)
@@ -94,8 +84,7 @@ const drawStateTrendChart = data => {
         const row = data.find(item => item.year === year && item.state === state);
         return row ? {
             ...row,
-            stateLabel: state,
-            stateName: stateNames[state] || state
+            stateName: stateDisplayNames[state] || state
         } : null;
     })).filter(Boolean);
 

@@ -1,4 +1,3 @@
-const ageGroups = ["0-7", "8-16", "17-25", "26-39", "40-64", "65+"];
 const sexGroups = ["Female", "Male"];
 const ageSexColors = {
     Female: colors.blue,

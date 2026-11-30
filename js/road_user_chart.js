@@ -68,18 +68,6 @@ const drawRoadUserChart = (data, selectedYear = 2021) => {
         .attr("y", d => y(d.hospitalisations))
         .attr("height", d => height - margin.bottom - y(d.hospitalisations));
 
-    svg.selectAll(".bar-share-label")
-        .data(values)
-        .join("text")
-        .attr("class", "bar-share-label")
-        .attr("x", d => x(d.roadUser) + x.bandwidth() / 2)
-        .attr("y", d => y(d.hospitalisations) - 7)
-        .attr("text-anchor", "middle")
-        .attr("fill", colors.ink)
-        .attr("font-size", 11)
-        .attr("font-weight", 700)
-        .text(d => `${(d.hospitalisations / total * 100).toFixed(1)}%`);
-
     bindTooltip(
         bars,
         tooltip,

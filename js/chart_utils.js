@@ -5,10 +5,21 @@ const colors = {
     skyBlue: "#56B4E9",
     yellow: "#F0E442",
     reddishPurple: "#CC79A7",
-    female: "#0072B2",
-    male: "#D55E00",
     grey: "#9AA5B1",
     ink: "#17233c"
+};
+
+const ageGroups = ["0-7", "8-16", "17-25", "26-39", "40-64", "65+"];
+
+const stateDisplayNames = {
+    ACT: "ACT",
+    NSW: "New South Wales",
+    NT: "Northern Territory",
+    Qld: "Queensland",
+    SA: "South Australia",
+    Tas: "Tasmania",
+    Vic: "Victoria",
+    WA: "Western Australia"
 };
 
 const formatNumber = d3.format(",");

@@ -132,17 +132,16 @@ const drawFirstNationsAgeChart = (data, selectedAge = "All") => {
         "aria-label",
         `Grouped column chart of First Nations hospitalisations by ${selectedAge === "All" ? "all age groups" : `age group ${selectedAge}`} in 2011 and 2021`
     );
-    const allAgeGroups = ["0-7", "8-16", "17-25", "26-39", "40-64", "65+"];
-    const ageGroups = selectedAge === "All" ? allAgeGroups : [selectedAge];
+    const selectedAgeGroups = selectedAge === "All" ? ageGroups : [selectedAge];
     const years = ["2011", "2021"];
     const values = data.filter(row =>
-        ageGroups.includes(row.age) && years.includes(String(row.year))
+        selectedAgeGroups.includes(row.age) && years.includes(String(row.year))
     );
     const height = 350;
     const margin = { top: 24, right: 24, bottom: 58, left: 74 };
     const { svg, width } = createSvg("#first-nations-age-chart", height, margin);
     const x = d3.scaleBand()
-        .domain(ageGroups)
+        .domain(selectedAgeGroups)
         .range([margin.left, width - margin.right])
         .padding(0.2);
     const xYear = d3.scaleBand()
@@ -171,7 +170,7 @@ const drawFirstNationsAgeChart = (data, selectedAge = "All") => {
     addAxisLabels(svg, width, height, margin, "Age group", "Hospital admissions");
 
     const groups = svg.selectAll(".first-nations-age-group")
-        .data(ageGroups)
+        .data(selectedAgeGroups)
         .join("g")
         .attr("class", "first-nations-age-group")
         .attr("transform", age => `translate(${x(age)},0)`);
