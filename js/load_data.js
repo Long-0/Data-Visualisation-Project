@@ -18,27 +18,50 @@ let firstNationsData = [];
 let firstNationsAgeData = [];
 let activePage = "national";
 
-const metricChangeText = (current, previous, previousYear) => {
+const metricChangeText = (current, previous, currentYear, previousYear) => {
     if (previous == null || previousYear < 2011) return "First year available";
-    if (previous === 0) return `vs ${previousYear} (no previous value)`;
+    if (previous === 0) return `${currentYear} vs ${previousYear} (no previous value)`;
 
     const change = ((current - previous) / previous) * 100;
     const sign = change > 0 ? "+" : "";
-    return `vs ${previousYear} (${sign}${change.toFixed(1)}%)`;
+    const arrow = change > 0 ? "↑ " : change < 0 ? "↓ " : "→ ";
+    return `${currentYear} vs ${previousYear} (${arrow}${sign}${change.toFixed(1)}%)`;
+};
+
+const updateMetricChange = (selector, text, current, previous) => {
+    d3.select(selector)
+        .text(text)
+        .classed("metric-change--increase", previous != null && previous !== 0 && current > previous)
+        .classed("metric-change--decrease", previous != null && previous !== 0 && current < previous);
 };
 
 const drawMetricSparkline = (selector, rows, valueAccessor) => {
-    const values = rows.map(valueAccessor).filter(Number.isFinite);
+    const points = rows.slice()
+        .sort((a, b) => d3.ascending(+a.year, +b.year))
+        .map(row => ({ year: row.year, value: valueAccessor(row) }))
+        .filter(point => Number.isFinite(point.value));
     const svg = d3.select(selector)
         .attr("viewBox", "0 0 100 34")
-        .attr("preserveAspectRatio", "none");
+        .attr("preserveAspectRatio", "none")
+        .attr(
+            "aria-label",
+            points.length
+                ? `Hospital admissions trend from ${points[0].year} to ${points[points.length - 1].year}`
+                : "Hospital admissions trend"
+        );
 
     svg.selectAll("*").remove();
-    if (values.length < 2) return;
+    if (points.length < 2) {
+        d3.select(`${selector}-period`).text("");
+        return;
+    }
 
+    d3.select(`${selector}-period`)
+        .text(`${points[0].year}–${points[points.length - 1].year}`);
+    const values = points.map(point => point.value);
     const extent = d3.extent(values);
     const spread = extent[1] - extent[0] || extent[1] || 1;
-    const x = d3.scaleLinear().domain([0, values.length - 1]).range([2, 98]);
+    const x = d3.scaleLinear().domain([0, points.length - 1]).range([2, 98]);
     const y = d3.scaleLinear()
         .domain([extent[0] - spread * 0.1, extent[1] + spread * 0.1])
         .range([30, 4]);
@@ -47,9 +70,23 @@ const drawMetricSparkline = (selector, rows, valueAccessor) => {
         .attr("d", d3.area()
             .x((value, index) => x(index))
             .y0(32)
-            .y1(value => y(value))(values));
+            .y1(point => y(point.value))(points));
     svg.append("polyline")
-        .attr("points", values.map((value, index) => `${x(index)},${y(value)}`).join(" "));
+        .attr("points", points.map((point, index) =>
+            `${x(index)},${y(point.value)}`
+        ).join(" "));
+
+    const endpoint = svg.append("circle")
+        .datum(points[points.length - 1])
+        .attr("class", "sparkline-endpoint")
+        .attr("cx", x(points.length - 1))
+        .attr("cy", y(points[points.length - 1].value))
+        .attr("r", 3)
+        .attr("tabindex", 0)
+        .attr("aria-label", `${points[points.length - 1].year}: ${formatNumber(points[points.length - 1].value)} hospital admissions`);
+    bindTooltip(endpoint, addTooltip(), point =>
+        `<strong>${point.year}</strong><br>${formatNumber(point.value)} hospital admissions`
+    );
 };
 
 const updateMetricVisibility = () => {
@@ -89,14 +126,20 @@ const renderMetricCards = () => {
         const firstNationsBaseline = firstNationsRows.find(row => row.year === 2011);
         if (!selectedFirstNations || !firstNationsBaseline) return;
 
-        const change = (selectedFirstNations.hospitalisations - firstNationsBaseline.hospitalisations) /
-            firstNationsBaseline.hospitalisations * 100;
-        const sign = change > 0 ? "+" : "";
         d3.select("#metric-admissions-label").text("First Nations admissions");
         d3.select("#metric-admissions").text(formatNumber(selectedFirstNations.hospitalisations));
-        d3.select("#metric-admissions-change").text(selectedYear === 2011
-            ? "Baseline year"
-            : `vs 2011 (${sign}${change.toFixed(1)}%)`
+        updateMetricChange(
+            "#metric-admissions-change",
+            selectedYear === 2011
+                ? "Baseline year"
+                : metricChangeText(
+                    selectedFirstNations.hospitalisations,
+                    firstNationsBaseline.hospitalisations,
+                    selectedYear,
+                    2011
+                ),
+            selectedFirstNations.hospitalisations,
+            selectedYear === 2011 ? null : firstNationsBaseline.hospitalisations
         );
         drawMetricSparkline(
             "#metric-admissions-sparkline",
@@ -120,12 +163,17 @@ const renderMetricCards = () => {
         );
         d3.select("#metric-admissions-label").text("Highest age-sex group");
         d3.select("#metric-admissions").text(formatNumber(leadingAgeSex.hospitalisations));
-        d3.select("#metric-admissions-change").text(
+        const previousValue = previousAgeSex && previousAgeSex.hospitalisations;
+        updateMetricChange(
+            "#metric-admissions-change",
             `${leadingAgeSex.sex}, ${leadingAgeSex.age} · ${metricChangeText(
                 leadingAgeSex.hospitalisations,
-                previousAgeSex && previousAgeSex.hospitalisations,
+                previousValue,
+                selectedYear,
                 previousYear
-            )}`
+            )}`,
+            leadingAgeSex.hospitalisations,
+            previousValue
         );
         drawMetricSparkline(
             "#metric-admissions-sparkline",
@@ -137,12 +185,16 @@ const renderMetricCards = () => {
     } else if (annual) {
         d3.select("#metric-admissions-label").text("Hospital admissions");
         d3.select("#metric-admissions").text(formatNumber(annual.hospitalisations));
-        d3.select("#metric-admissions-change").text(
+        updateMetricChange(
+            "#metric-admissions-change",
             metricChangeText(
                 annual.hospitalisations,
                 previousAnnual && previousAnnual.hospitalisations,
+                selectedYear,
                 previousYear
-            )
+            ),
+            annual.hospitalisations,
+            previousAnnual && previousAnnual.hospitalisations
         );
         drawMetricSparkline("#metric-admissions-sparkline", nationalData, row => row.hospitalisations);
     } else {
@@ -160,12 +212,17 @@ const renderMetricCards = () => {
     );
 
     d3.select("#metric-leading-state").text(stateDisplayNames[leadingState.state] || leadingState.state);
-    d3.select("#metric-leading-state-change").text(
+    const previousStateValue = previousState && previousState.hospitalisations;
+    updateMetricChange(
+        "#metric-leading-state-change",
         `${formatNumber(leadingState.hospitalisations)} admissions · ${metricChangeText(
             leadingState.hospitalisations,
-            previousState && previousState.hospitalisations,
+            previousStateValue,
+            selectedYear,
             previousYear
-        )}`
+        )}`,
+        leadingState.hospitalisations,
+        previousStateValue
     );
     drawMetricSparkline(
         "#metric-leading-state-sparkline",
@@ -174,12 +231,17 @@ const renderMetricCards = () => {
     );
 
     d3.select("#metric-leading-road-user").text(leadingRoadUser.roadUser);
-    d3.select("#metric-leading-road-user-change").text(
+    const previousRoadUserValue = previousRoadUser && previousRoadUser.hospitalisations;
+    updateMetricChange(
+        "#metric-leading-road-user-change",
         `${formatNumber(leadingRoadUser.hospitalisations)} admissions · ${metricChangeText(
             leadingRoadUser.hospitalisations,
-            previousRoadUser && previousRoadUser.hospitalisations,
+            previousRoadUserValue,
+            selectedYear,
             previousYear
-        )}`
+        )}`,
+        leadingRoadUser.hospitalisations,
+        previousRoadUserValue
     );
     drawMetricSparkline(
         "#metric-leading-road-user-sparkline",
@@ -191,8 +253,8 @@ const renderMetricCards = () => {
 const updateAgeChartTitle = (year, selectedSex) => {
     d3.select("#age-chart-title").text(
         selectedSex === "All"
-            ? `Age and sex hospitalisations in ${year}`
-            : `${selectedSex} hospitalisations by age group in ${year}`
+            ? `Hospital admission counts by age and sex in ${year}`
+            : `Hospital admission counts by age group for ${selectedSex.toLowerCase()} patients in ${year}`
     );
 };
 
@@ -202,8 +264,9 @@ d3.csv(`${dataPath}state_trends.csv`, d => ({
     hospitalisations: +d.hospitalisations
 })).then(data => {
     stateData = data;
-    drawStateChart(data);
-    drawStateTrendChart(data);
+    const selectedYear = +d3.select("#year-filter").property("value");
+    drawStateChart(data, selectedYear);
+    drawStateTrendChart(data, selectedYear);
     renderMetricCards();
 });
 
@@ -259,13 +322,20 @@ d3.csv(`${dataPath}first_nations_age.csv`, d => ({
 d3.select("#year-filter").on("change", function () {
     const selectedYear = +this.value;
     renderMetricCards();
-    d3.select("#state-chart-title").text(`State hospitalisations in ${selectedYear}`);
-    d3.select("#road-user-chart-title").text(`Road-user hospitalisations in ${selectedYear}`);
+    d3.select("#state-chart-title").text(
+        `Hospital admission counts by state in ${selectedYear}`
+    );
+    d3.select("#road-user-chart-title").text(
+        `Hospital admissions by road-user group in ${selectedYear}`
+    );
     updateAgeChartTitle(
         selectedYear,
         d3.select("#age-sex-filter").property("value") || "All"
     );
-    if (stateData.length) drawStateChart(stateData, selectedYear);
+    if (stateData.length) {
+        drawStateChart(stateData, selectedYear);
+        drawStateTrendChart(stateData, selectedYear);
+    }
     if (roadUserData.length) {
         drawRoadUserChart(roadUserData, selectedYear);
         drawRoadUserTrendChart(roadUserData, selectedYear);
@@ -306,9 +376,12 @@ const showChartPage = pageName => {
             return d3.select(this).attr("data-chart-page") === pageName ? null : true;
         });
 
-    d3.selectAll(".sidebar nav a")
+    d3.selectAll(".header-navigation nav a")
         .classed("active", function () {
             return d3.select(this).attr("data-page") === pageName;
+        })
+        .attr("aria-current", function () {
+            return d3.select(this).attr("data-page") === pageName ? "page" : null;
         });
 
     d3.select(".dashboard-controls").style("display", "flex");
@@ -318,20 +391,15 @@ const showChartPage = pageName => {
     d3.select('label[for="first-nations-age-filter"]')
         .property("hidden", pageName !== "first-nations");
 
-    const visibleChart = d3.select(`[data-chart-page="${pageName}"] .chart`);
-    const svg = visibleChart.select("svg");
-    if (!svg.empty()) {
-        svg.style("transform", "translate(0px, 0px) scale(1)");
-    }
-
     requestAnimationFrame(() => {
         if (pageName === "national" && nationalData.length) {
             d3.select("#national-chart").html("");
             drawNationalChart(nationalData);
             drawNationalChangeChart(nationalData);
         } else if (pageName === "state" && stateData.length) {
-            drawStateChart(stateData, +d3.select("#year-filter").property("value"));
-            drawStateTrendChart(stateData);
+            const selectedYear = +d3.select("#year-filter").property("value");
+            drawStateChart(stateData, selectedYear);
+            drawStateTrendChart(stateData, selectedYear);
         } else if (pageName === "road-user" && roadUserData.length) {
             const selectedYear = +d3.select("#year-filter").property("value");
             drawRoadUserChart(roadUserData, selectedYear);
@@ -361,27 +429,27 @@ const showChartPage = pageName => {
     });
 };
 
-d3.selectAll(".sidebar nav a").on("click", function (event) {
+d3.selectAll(".header-navigation nav a").on("click", function (event) {
     event.preventDefault();
     const pageName = d3.select(this).attr("data-page");
     window.location.hash = pageName;
     showChartPage(pageName);
 });
 
-const validPages = ["national", "state", "road-user", "age", "first-nations"];
+const validPages = ["overview", "national", "state", "road-user", "age", "first-nations"];
 const initialPage = window.location.hash.slice(1);
-showChartPage(validPages.includes(initialPage) ? initialPage : "national");
+showChartPage(validPages.includes(initialPage) ? initialPage : "overview");
 
 window.addEventListener("hashchange", () => {
     const pageName = window.location.hash.slice(1);
-    showChartPage(validPages.includes(pageName) ? pageName : "national");
+    showChartPage(validPages.includes(pageName) ? pageName : "overview");
 });
 
 let resizeTimer;
 window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
-        const pageName = window.location.hash.slice(1) || "national";
-        showChartPage(validPages.includes(pageName) ? pageName : "national");
+        const pageName = window.location.hash.slice(1) || "overview";
+        showChartPage(validPages.includes(pageName) ? pageName : "overview");
     }, 180);
 });

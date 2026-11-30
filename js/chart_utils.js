@@ -1,11 +1,13 @@
 const colors = {
-    blue: "#0072B2",
-    teal: "#009E73",
-    orange: "#D55E00",
+    orange: "#E69F00",
     skyBlue: "#56B4E9",
+    teal: "#009E73",
     yellow: "#F0E442",
+    blue: "#0072B2",
+    vermillion: "#D55E00",
     reddishPurple: "#CC79A7",
-    grey: "#9AA5B1",
+    black: "#000000",
+    grey: "#999999",
     ink: "#17233c"
 };
 
@@ -42,8 +44,6 @@ const createSvg = (
         .attr("preserveAspectRatio", "xMidYMid meet")
         .attr("role", "img")
         .attr("aria-label", container.attr("aria-label") || "Data chart");
-
-    addChartControls(selector, svg);
 
     return { svg, width, height, margin };
 };
@@ -113,94 +113,6 @@ const bindTooltip = (selection, tooltip, getHtml) => {
         });
 };
 
-const addChartControls = (selector, svg) => {
-    const container = d3.select(selector);
-    container.select(":scope + .chart-toolbar").remove();
-
-    const toolbar = container.insert("div", ":first-child")
-        .attr("class", "chart-toolbar")
-        .attr("aria-label", "Chart zoom controls");
-
-    let scale = 1;
-    let offsetX = 0;
-    let offsetY = 0;
-    let dragging = false;
-    let startX = 0;
-    let startY = 0;
-
-    const applyTransform = () => {
-        svg.style("transform", `translate(${offsetX}px, ${offsetY}px) scale(${scale})`);
-    };
-
-    toolbar.append("button")
-        .attr("type", "button")
-        .attr("aria-label", "Zoom in")
-        .attr("title", "Zoom in")
-        .text("+")
-        .on("click", () => {
-            scale = Math.min(3, +(scale + 0.25).toFixed(2));
-            applyTransform();
-        });
-
-    toolbar.append("button")
-        .attr("type", "button")
-        .attr("aria-label", "Zoom out")
-        .attr("title", "Zoom out")
-        .text("−")
-        .on("click", () => {
-            scale = Math.max(1, +(scale - 0.25).toFixed(2));
-            if (scale === 1) {
-                offsetX = 0;
-                offsetY = 0;
-            }
-            applyTransform();
-        });
-
-    toolbar.append("button")
-        .attr("type", "button")
-        .attr("aria-label", "Reset chart view")
-        .attr("title", "Reset chart view")
-        .text("↺")
-        .on("click", () => {
-            scale = 1;
-            offsetX = 0;
-            offsetY = 0;
-            applyTransform();
-        });
-
-    svg
-        .on("wheel", event => {
-            event.preventDefault();
-            scale = event.deltaY < 0
-                ? Math.min(3, +(scale + 0.15).toFixed(2))
-                : Math.max(1, +(scale - 0.15).toFixed(2));
-            if (scale === 1) {
-                offsetX = 0;
-                offsetY = 0;
-            }
-            applyTransform();
-        })
-        .on("pointerdown", event => {
-            if (scale === 1 || event.target !== svg.node()) return;
-            dragging = true;
-            startX = event.clientX - offsetX;
-            startY = event.clientY - offsetY;
-            svg.node().setPointerCapture(event.pointerId);
-        })
-        .on("pointermove", event => {
-            if (!dragging) return;
-            offsetX = event.clientX - startX;
-            offsetY = event.clientY - startY;
-            applyTransform();
-        })
-        .on("pointerup pointercancel", event => {
-            dragging = false;
-            if (svg.node().hasPointerCapture(event.pointerId)) {
-                svg.node().releasePointerCapture(event.pointerId);
-            }
-        });
-};
-
 const addYAxisGrid = (svg, y, width, margin) => {
     svg.append("g")
         .attr("class", "grid-line")
@@ -233,10 +145,9 @@ const addAxisLabels = (svg, width, height, margin, xLabel, yLabel) => {
 
     svg.append("text")
         .attr("class", "axis-label")
-        .attr("transform", "rotate(-90)")
-        .attr("x", -(height + margin.top - margin.bottom) / 2)
-        .attr("y", 16)
-        .attr("text-anchor", "middle")
+        .attr("x", margin.left)
+        .attr("y", 12)
+        .attr("text-anchor", "start")
         .text(yLabel);
 };
 

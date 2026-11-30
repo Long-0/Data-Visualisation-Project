@@ -68,7 +68,7 @@ const drawFirstNationsChart = data => {
 
     statuses.forEach((status, index) => {
         const statusValues = values.filter(d => d.status === status);
-        const color = status === "First Nations people" ? colors.orange : colors.teal;
+        const color = status === "First Nations people" ? colors.vermillion : colors.teal;
 
         svg.append("path")
             .datum(statusValues)
@@ -117,7 +117,7 @@ const drawFirstNationsChart = data => {
         .attr("class", "legend");
 
     statuses.forEach(status => {
-        const color = status === "First Nations people" ? colors.orange : colors.teal;
+        const color = status === "First Nations people" ? colors.vermillion : colors.teal;
         legend.append("span")
             .attr("class", "legend-item")
             .html(
@@ -167,7 +167,7 @@ const drawFirstNationsAgeChart = (data, selectedAge = "All") => {
         .attr("class", "axis")
         .attr("transform", `translate(${margin.left},0)`)
         .call(d3.axisLeft(y).ticks(5).tickFormat(formatNumber));
-    addAxisLabels(svg, width, height, margin, "Age group", "Hospital admissions");
+    addAxisLabels(svg, width, height, margin, "Age group", "Hospitalisations (count)");
 
     const groups = svg.selectAll(".first-nations-age-group")
         .data(selectedAgeGroups)
@@ -183,7 +183,7 @@ const drawFirstNationsAgeChart = (data, selectedAge = "All") => {
         .attr("y", row => y(row.hospitalisations))
         .attr("width", xYear.bandwidth())
         .attr("height", row => height - margin.bottom - y(row.hospitalisations))
-        .attr("fill", row => row.year === 2021 ? colors.orange : colors.blue)
+        .attr("fill", row => row.year === 2021 ? colors.vermillion : colors.blue)
         .attr("tabindex", 0)
         .attr("aria-label", row =>
             `${row.age}, ${row.year}: ${formatNumber(row.hospitalisations)} First Nations hospital admissions`
@@ -195,7 +195,7 @@ const drawFirstNationsAgeChart = (data, selectedAge = "All") => {
     const legend = d3.select("#first-nations-age-chart").append("div").attr("class", "legend");
     [
         { year: "2011", color: colors.blue },
-        { year: "2021", color: colors.orange }
+        { year: "2021", color: colors.vermillion }
     ].forEach(item => {
         legend.append("span").attr("class", "legend-item")
             .html(`<span class="legend-swatch" style="background:${item.color}"></span>${item.year}`);

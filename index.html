@@ -9,123 +9,181 @@
 </head>
 <body>
     <main class="app-shell">
-        <aside class="sidebar">
-            <nav aria-label="Dashboard sections">
-                <a class="active" href="#national-chart" data-page="national">Finding 1</a>
-                <a href="#state-chart" data-page="state">Finding 2</a>
-                <a href="#road-user-chart" data-page="road-user">Finding 3</a>
-                <a href="#age-chart" data-page="age">Finding 4</a>
-                <a href="#first-nations-chart" data-page="first-nations">Finding 5</a>
-            </nav>
-        </aside>
-
         <section class="dashboard">
             <header class="topbar">
-                <div>
-                    <p class="project-label">DATA VISUALISATION PROJECT</p>
-                    <h1>Australian injury hospitalisations</h1>
+                <div class="topbar-main">
+                    <h1>Australian road-transport injury hospitalisations</h1>
+                    <div class="dashboard-controls">
+                        <div class="year-filter-label">
+                            <label for="year-filter">Reporting year</label>
+                            <small>Updates year-specific charts and KPIs</small>
+                        </div>
+                        <select id="year-filter" aria-label="Filter year-specific charts and key indicators by year">
+                            <option value="2021" selected>2021</option>
+                            <option value="2020">2020</option>
+                            <option value="2019">2019</option>
+                            <option value="2018">2018</option>
+                            <option value="2017">2017</option>
+                            <option value="2016">2016</option>
+                            <option value="2015">2015</option>
+                            <option value="2014">2014</option>
+                            <option value="2013">2013</option>
+                            <option value="2012">2012</option>
+                            <option value="2011">2011</option>
+                        </select>
+                        <label class="page-filter" for="age-sex-filter" hidden>Sex</label>
+                        <select id="age-sex-filter" class="page-filter" aria-label="Filter age and sex chart by sex" hidden>
+                            <option value="All" selected>All</option>
+                            <option value="Female">Female</option>
+                            <option value="Male">Male</option>
+                        </select>
+                        <label class="page-filter" for="first-nations-age-filter" hidden>Age group</label>
+                        <select id="first-nations-age-filter" class="page-filter" aria-label="Filter First Nations chart by age group" hidden>
+                            <option value="All" selected>All age groups</option>
+                            <option value="0-7">0–7</option>
+                            <option value="8-16">8–16</option>
+                            <option value="17-25">17–25</option>
+                            <option value="26-39">26–39</option>
+                            <option value="40-64">40–64</option>
+                            <option value="65+">65+</option>
+                        </select>
+                    </div>
                 </div>
-                <div class="dashboard-controls">
-                    <label for="year-filter">Reporting year</label>
-                    <select id="year-filter" aria-label="Filter charts by year">
-                        <option value="2021" selected>2021</option>
-                        <option value="2020">2020</option>
-                        <option value="2019">2019</option>
-                        <option value="2018">2018</option>
-                        <option value="2017">2017</option>
-                        <option value="2016">2016</option>
-                        <option value="2015">2015</option>
-                        <option value="2014">2014</option>
-                        <option value="2013">2013</option>
-                        <option value="2012">2012</option>
-                        <option value="2011">2011</option>
-                    </select>
-                    <label class="page-filter" for="age-sex-filter" hidden>Sex</label>
-                    <select id="age-sex-filter" class="page-filter" aria-label="Filter Finding 4 by sex" hidden>
-                        <option value="All" selected>All</option>
-                        <option value="Female">Female</option>
-                        <option value="Male">Male</option>
-                    </select>
-                    <label class="page-filter" for="first-nations-age-filter" hidden>Age group</label>
-                    <select id="first-nations-age-filter" class="page-filter" aria-label="Filter Finding 5 age-group chart" hidden>
-                        <option value="All" selected>All age groups</option>
-                        <option value="0-7">0–7</option>
-                        <option value="8-16">8–16</option>
-                        <option value="17-25">17–25</option>
-                        <option value="26-39">26–39</option>
-                        <option value="40-64">40–64</option>
-                        <option value="65+">65+</option>
-                    </select>
+                <div class="header-navigation">
+                    <nav aria-label="Dashboard sections">
+                        <a class="active" href="#overview" data-page="overview">Overview</a>
+                        <a href="#national" data-page="national">National trend</a>
+                        <a href="#state-chart" data-page="state">States and territories</a>
+                        <a href="#road-user-chart" data-page="road-user">Road-user groups</a>
+                        <a href="#age-chart" data-page="age">Age and sex</a>
+                        <a href="#first-nations-chart" data-page="first-nations">First Nations</a>
+                    </nav>
                 </div>
             </header>
 
             <section class="metric-grid" data-visible-count="1" aria-label="Key injury statistics" hidden>
-                <article id="metric-admissions-card" class="metric-card" data-findings="national state road-user age first-nations">
+                <article id="metric-admissions-card" class="metric-card" data-findings="overview national state road-user age first-nations">
                     <div class="metric-copy">
                         <span id="metric-admissions-label" class="metric-label">Hospital admissions</span>
                         <strong id="metric-admissions">—</strong>
                         <small id="metric-admissions-change">Loading data…</small>
                     </div>
-                    <svg id="metric-admissions-sparkline" class="metric-sparkline" aria-hidden="true"></svg>
+                    <div class="metric-trend">
+                        <svg id="metric-admissions-sparkline" class="metric-sparkline" role="img"></svg>
+                        <span id="metric-admissions-sparkline-period" class="metric-sparkline-period"></span>
+                    </div>
                 </article>
-                <article class="metric-card" data-findings="state" hidden>
+                <article class="metric-card" data-findings="overview state" hidden>
                     <div class="metric-copy">
                         <span class="metric-label">Leading state</span>
                         <strong id="metric-leading-state">—</strong>
                         <small id="metric-leading-state-change">Loading data…</small>
                     </div>
-                    <svg id="metric-leading-state-sparkline" class="metric-sparkline" aria-hidden="true"></svg>
+                    <div class="metric-trend">
+                        <svg id="metric-leading-state-sparkline" class="metric-sparkline" role="img"></svg>
+                        <span id="metric-leading-state-sparkline-period" class="metric-sparkline-period"></span>
+                    </div>
                 </article>
-                <article class="metric-card" data-findings="road-user" hidden>
+                <article class="metric-card" data-findings="overview road-user" hidden>
                     <div class="metric-copy">
                         <span class="metric-label">Leading road user</span>
                         <strong id="metric-leading-road-user">—</strong>
                         <small id="metric-leading-road-user-change">Loading data…</small>
                     </div>
-                    <svg id="metric-leading-road-user-sparkline" class="metric-sparkline" aria-hidden="true"></svg>
+                    <div class="metric-trend">
+                        <svg id="metric-leading-road-user-sparkline" class="metric-sparkline" role="img"></svg>
+                        <span id="metric-leading-road-user-sparkline-period" class="metric-sparkline-period"></span>
+                    </div>
                 </article>
             </section>
 
             <section class="dashboard-grid">
-                <article id="trends" class="chart-card chart-card-page" data-chart-page="national">
+                <article class="chart-card chart-card-page story-page" data-chart-page="overview">
+                    <div class="story-intro">
+                        <p class="story-period">Road-transport injury admissions · Australia · 2011–2021</p>
+                        <h2>Hospital admissions increased by 16.1% between 2011 and 2021.</h2>
+                        <p class="story-description">A national total can hide differences between groups. Compare counts by state, road-user group, age and sex, then follow First Nations admissions over time.</p>
+                        <p class="story-filter-note">This overview stays fixed to 2011–2021; the year filter changes KPIs and detailed charts only.</p>
+                    </div>
+                    <ol class="story-sequence" aria-label="Key findings">
+                        <li class="story-step">
+                            <span class="story-step-number" aria-hidden="true">01</span>
+                            <div class="story-step-content">
+                                <h3>Admissions rose nationally</h3>
+                                <p>Hospital admissions increased from 34,033 in 2011 to 39,505 in 2021, a rise of 16.1%.</p>
+                                <a href="#national">Explore national trends</a>
+                            </div>
+                        </li>
+                        <li class="story-step">
+                            <span class="story-step-number" aria-hidden="true">02</span>
+                            <div class="story-step-content">
+                                <h3>State totals vary</h3>
+                                <p>Victoria recorded 11,130 admissions in 2021, the highest state count. This is a count, not a population-adjusted rate.</p>
+                                <a href="#state">Compare states</a>
+                            </div>
+                        </li>
+                        <li class="story-step">
+                            <span class="story-step-number" aria-hidden="true">03</span>
+                            <div class="story-step-content">
+                                <h3>Car drivers made up the largest road-user share</h3>
+                                <p>There were 13,327 car-driver admissions in 2021, or 33.7% of the road-user total.</p>
+                                <a href="#road-user">Explore road-user groups</a>
+                            </div>
+                        </li>
+                        <li class="story-step">
+                            <span class="story-step-number" aria-hidden="true">04</span>
+                            <div class="story-step-content">
+                                <h3>Males aged 40–64 had the highest age–sex count</h3>
+                                <p>This group recorded 8,702 hospital admissions in 2021.</p>
+                                <a href="#age">Explore age and sex</a>
+                            </div>
+                        </li>
+                        <li class="story-step">
+                            <span class="story-step-number" aria-hidden="true">05</span>
+                            <div class="story-step-content">
+                                <h3>First Nations admissions nearly doubled</h3>
+                                <p>Recorded admissions rose from 1,167 in 2011 to 2,220 in 2021, about 90%. These are counts, not population-adjusted rates; changes in identification or recording may affect this comparison.</p>
+                                <a href="#first-nations">Explore First Nations data</a>
+                            </div>
+                        </li>
+                    </ol>
+                </article>
+                <article id="trends" class="chart-card chart-card-page" data-chart-page="national" hidden>
                     <div class="card-heading"><div><h2>Hospitalisations rose overall between 2011 and 2021</h2></div></div>
                     <div id="national-chart" class="chart" aria-label="Line chart of national hospitalisations by year"></div>
                     <section class="supporting-chart" aria-labelledby="national-change-heading">
                         <div class="supporting-heading">
                             <h3 id="national-change-heading">Year-on-year change</h3>
-                            <p>Annual percentage change in hospitalisations compared with the previous year.</p>
                         </div>
                         <div id="national-change-chart" class="chart supplementary-chart" aria-label="Bar chart of annual percentage change in national hospitalisations"></div>
                     </section>
                 </article>
                 <article class="chart-card chart-card-page" data-chart-page="state" hidden>
-                    <div class="card-heading"><div><h2 id="state-chart-title">Victoria recorded the most injuries in 2021</h2></div></div>
+                    <div class="card-heading"><div><h2 id="state-chart-title">Hospital admission counts by state in 2021</h2></div></div>
                     <div id="state-chart" class="chart" aria-label="Bar chart of state hospitalisations in 2021"></div>
                     <section class="supporting-chart" aria-labelledby="state-trend-heading">
                         <div class="supporting-heading">
-                            <h3 id="state-trend-heading">State totals in 2011 and 2021</h3>
+                            <h3 id="state-trend-heading">State totals in 2020 and 2021</h3>
                         </div>
-                        <div id="state-trend-chart" class="chart supplementary-chart" aria-label="Grouped column chart comparing state hospitalisations in 2011 and 2021"></div>
+                        <div id="state-trend-chart" class="chart supplementary-chart" aria-label="Grouped column chart comparing state hospitalisations in 2020 and 2021"></div>
                     </section>
                 </article>
                 <article id="breakdown" class="chart-card chart-card-page" data-chart-page="road-user" hidden>
-                    <div class="card-heading"><div><h2 id="road-user-chart-title">Car drivers account for the largest share</h2></div></div>
-                    <div id="road-user-chart" class="chart" aria-label="Bar chart of road-user hospitalisations in 2021"></div>
+                    <div class="card-heading"><div><h2 id="road-user-chart-title">Hospital admissions by road-user group in 2021</h2></div></div>
+                    <div id="road-user-chart" class="chart road-user-chart" aria-label="Horizontal bar chart of road-user hospitalisations in 2021"></div>
                     <section class="supporting-chart" aria-labelledby="road-user-trend-heading">
                         <div class="supporting-heading">
                             <h3 id="road-user-trend-heading">Hospitalisation share by road-user group</h3>
-                            <p>Each slice represents a group’s share of admissions in the selected year.</p>
                         </div>
                         <div id="road-user-trend-chart" class="chart supplementary-chart" aria-label="Pie chart of hospitalisation share by road-user group"></div>
                     </section>
                 </article>
                 <article class="chart-card chart-card-page" data-chart-page="age" hidden>
-                    <div class="card-heading"><div><h2 id="age-chart-title">Males aged 40–64 had the highest injury burden</h2></div></div>
+                    <div class="card-heading"><div><h2 id="age-chart-title">Hospital admission counts by age and sex in 2021</h2></div></div>
                     <div id="age-chart" class="chart" aria-label="Grouped bar chart of age and sex hospitalisations in 2021"></div>
                     <section class="supporting-chart" aria-labelledby="age-trend-heading">
                         <div class="supporting-heading">
                             <h3 id="age-trend-heading">Age and sex groups: 2011 vs 2021</h3>
-                            <p>Compare hospitalisations by age group for females, males, or both.</p>
                         </div>
                         <div id="age-trend-chart" class="chart supplementary-chart" aria-label="Grouped column chart of hospitalisations by age and sex in 2011 and 2021"></div>
                     </section>
@@ -136,12 +194,14 @@
                     <section class="supporting-chart" aria-labelledby="first-nations-age-heading">
                         <div class="supporting-heading">
                             <h3 id="first-nations-age-heading">First Nations admissions by age group</h3>
-                            <p>Select an age group to compare 2011 and 2021 counts; these are not adjusted for population size.</p>
                         </div>
                         <div id="first-nations-age-chart" class="chart supplementary-chart" aria-label="Grouped column chart of First Nations hospitalisations by age group in 2011 and 2021"></div>
                     </section>
                 </article>
             </section>
+            <p class="data-note">
+                Source: Australian Institute of Health and Welfare (AIHW), injury hospitalisation publications (2023).
+            </p>
         </section>
     </main>
 

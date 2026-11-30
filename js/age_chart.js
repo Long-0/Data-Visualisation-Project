@@ -1,7 +1,7 @@
 const sexGroups = ["Female", "Male"];
 const ageSexColors = {
     Female: colors.blue,
-    Male: colors.orange
+    Male: colors.vermillion
 };
 
 const drawAgeChart = (data, selectedYear = 2021, selectedSex = "All") => {
@@ -142,7 +142,7 @@ const drawAgeTrendChart = (data, selectedSex = "All") => {
         .range(series.map(seriesName => {
             const [year, sex] = seriesName.split(" ");
             if (sex === "Female") return year === "2011" ? colors.blue : colors.skyBlue;
-            return year === "2011" ? colors.orange : colors.reddishPurple;
+            return year === "2011" ? colors.vermillion : colors.reddishPurple;
         }));
 
     svg.append("g")
@@ -159,7 +159,7 @@ const drawAgeTrendChart = (data, selectedSex = "All") => {
         .attr("class", "axis")
         .attr("transform", `translate(${margin.left},0)`)
         .call(d3.axisLeft(y).ticks(5).tickFormat(formatNumber));
-    addAxisLabels(svg, width, height, margin, "Age group", "Hospital admissions");
+    addAxisLabels(svg, width, height, margin, "Age group", "Hospitalisations (count)");
 
     const groups = svg.selectAll(".age-year-group")
         .data(ageGroups)

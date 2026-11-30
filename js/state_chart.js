@@ -49,7 +49,7 @@ const drawStateChart = (data, selectedYear = 2021) => {
         .attr("y", d => y(d.hospitalisations))
         .attr("width", x.bandwidth())
         .attr("height", d => height - margin.bottom - y(d.hospitalisations))
-        .attr("fill", d => d.state === values[0].state ? colors.orange : colors.grey)
+        .attr("fill", d => d.state === values[0].state ? colors.vermillion : colors.grey)
         .attr("tabindex", 0)
         .attr("aria-label", d => `${d.state}, ${selectedYear}: ${formatNumber(d.hospitalisations)} hospitalisations`)
         .attr("aria-pressed", "false")
@@ -70,15 +70,23 @@ const drawStateChart = (data, selectedYear = 2021) => {
 
 };
 
-const drawStateTrendChart = data => {
+const drawStateTrendChart = (data, selectedYear = 2021) => {
     d3.select("#state-trend-chart").html("");
-    const years = [2011, 2021];
+    const years = selectedYear === 2011
+        ? [2011, 2012]
+        : [selectedYear - 1, selectedYear];
+    d3.select("#state-trend-heading")
+        .text(`State totals in ${years[0]} and ${years[1]}`);
+    d3.select("#state-trend-chart").attr(
+        "aria-label",
+        `Grouped column chart comparing state hospitalisations in ${years[0]} and ${years[1]}`
+    );
     const stateCodes = [...new Set(data
-        .filter(row => row.year === 2021)
+        .filter(row => row.year === years[1])
         .map(row => row.state))]
         .sort((a, b) => d3.descending(
-            data.find(row => row.year === 2021 && row.state === a).hospitalisations,
-            data.find(row => row.year === 2021 && row.state === b).hospitalisations
+            data.find(row => row.year === years[1] && row.state === a).hospitalisations,
+            data.find(row => row.year === years[1] && row.state === b).hospitalisations
         ));
     const values = stateCodes.flatMap(state => years.map(year => {
         const row = data.find(item => item.year === year && item.state === state);
@@ -118,9 +126,11 @@ const drawStateTrendChart = data => {
         .attr("class", "axis")
         .attr("transform", `translate(${margin.left},0)`)
         .call(d3.axisLeft(y).ticks(5).tickFormat(formatNumber));
-    addAxisLabels(svg, width, height, margin, "State / territory", "Hospital admissions");
+    addAxisLabels(svg, width, height, margin, "State / territory", "Hospitalisations (count)");
 
-    const colorsByYear = { "2011": colors.blue, "2021": colors.orange };
+    const colorsByYear = {};
+    colorsByYear[String(years[0])] = colors.blue;
+    colorsByYear[String(years[1])] = colors.vermillion;
     const tooltip = addTooltip();
     const columns = svg.selectAll(".state-column-group")
         .data(stateCodes)

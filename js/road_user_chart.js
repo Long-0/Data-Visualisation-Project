@@ -4,69 +4,63 @@ const drawRoadUserChart = (data, selectedYear = 2021) => {
         .filter(d => d.year === selectedYear)
         .sort((a, b) => d3.descending(a.hospitalisations, b.hospitalisations));
     const total = d3.sum(values, d => d.hospitalisations);
-
     const { svg, width, height, margin } = createSvg(
         "#road-user-chart",
         390,
-        { top: 18, right: 24, bottom: 124, left: 78 }
+        { top: 38, right: 150, bottom: 62, left: 150 }
     );
-
-    const x = d3.scaleBand()
-        .domain(values.map(d => d.roadUser))
-        .range([margin.left, width - margin.right])
-        .padding(0.18);
-
-    const y = d3.scaleLinear()
-        .domain([0, d3.max(values, d => d.hospitalisations) * 1.15])
+    const x = d3.scaleLinear()
+        .domain([0, d3.max(values, d => d.hospitalisations) * 1.4])
         .nice()
-        .range([height - margin.bottom, margin.top]);
+        .range([margin.left, width - margin.right]);
+    const y = d3.scaleBand()
+        .domain(values.map(d => d.roadUser))
+        .range([margin.top, height - margin.bottom])
+        .padding(0.2);
 
+    addXAxisGrid(svg, x, height, margin);
     svg.append("g")
         .attr("class", "axis")
         .attr("transform", `translate(0,${height - margin.bottom})`)
-        .call(d3.axisBottom(x))
-        .selectAll("text")
-        .attr("transform", "rotate(-45)")
-        .style("text-anchor", "end");
-
+        .call(d3.axisBottom(x).ticks(5).tickFormat(formatNumber));
     svg.append("g")
         .attr("class", "axis")
         .attr("transform", `translate(${margin.left},0)`)
-        .call(d3.axisLeft(y).ticks(5).tickFormat(formatNumber));
-
-    addAxisLabels(
-        svg,
-        width,
-        height,
-        margin,
-        "Road-user group",
-        "Hospitalisations (count)"
-    );
+        .call(d3.axisLeft(y));
+    addAxisLabels(svg, width, height, margin, "Hospitalisations (count)", "Road-user group");
 
     const tooltip = addTooltip();
-
     const bars = svg.selectAll("rect")
         .data(values)
         .join("rect")
         .attr("class", "bar")
-        .attr("x", d => x(d.roadUser))
-        .attr("y", d => y(d.hospitalisations))
-        .attr("width", x.bandwidth())
-        .attr("height", d => height - margin.bottom - y(d.hospitalisations))
-        .attr("fill", d => d.roadUser === "Car driver" ? colors.orange : colors.grey)
+        .attr("x", x(0))
+        .attr("y", d => y(d.roadUser))
+        .attr("width", 0)
+        .attr("height", y.bandwidth())
+        .attr("fill", d => d.roadUser === "Car driver" ? colors.vermillion : colors.grey)
         .attr("tabindex", 0)
         .attr("aria-label", d =>
             `${d.roadUser}, ${selectedYear}: ${formatNumber(d.hospitalisations)} hospitalisations, ${(d.hospitalisations / total * 100).toFixed(1)}% of total`
         )
-        .attr("aria-pressed", "false")
-        .attr("y", height - margin.bottom)
-        .attr("height", 0);
+        .attr("aria-pressed", "false");
 
     bars.transition()
         .duration(650)
         .ease(d3.easeCubicOut)
-        .attr("y", d => y(d.hospitalisations))
-        .attr("height", d => height - margin.bottom - y(d.hospitalisations));
+        .attr("width", d => x(d.hospitalisations) - x(0));
+
+    svg.selectAll(".road-user-value-label")
+        .data(values)
+        .join("text")
+        .attr("class", "road-user-value-label")
+        .attr("x", d => x(d.hospitalisations) + 8)
+        .attr("y", d => y(d.roadUser) + y.bandwidth() / 2)
+        .attr("dominant-baseline", "middle")
+        .attr("fill", colors.ink)
+        .attr("font-size", 11)
+        .attr("font-weight", 700)
+        .text(d => formatNumber(d.hospitalisations));
 
     bindTooltip(
         bars,
@@ -77,13 +71,14 @@ const drawRoadUserChart = (data, selectedYear = 2021) => {
 };
 
 const roadUserPalette = [
-    colors.orange,
+    colors.vermillion,
     colors.blue,
     colors.teal,
     colors.skyBlue,
     colors.reddishPurple,
     colors.yellow,
-    colors.grey
+    colors.orange,
+    colors.black
 ];
 
 const drawRoadUserTrendChart = (data, selectedYear = 2021) => {
@@ -140,7 +135,7 @@ const drawRoadUserTrendChart = (data, selectedYear = 2021) => {
         .attr("transform", row => `translate(${labelArc.centroid(row)})`)
         .attr("text-anchor", "middle")
         .attr("dominant-baseline", "middle")
-        .attr("fill", row => [colors.skyBlue, colors.yellow].includes(
+        .attr("fill", row => [colors.skyBlue, colors.yellow, colors.orange].includes(
             colorsByGroup(row.data.roadUser)
         ) ? colors.ink : "#fff")
         .attr("font-size", 11)

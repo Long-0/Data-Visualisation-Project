@@ -147,7 +147,7 @@ const drawNationalChangeChart = data => {
         .attr("y", row => y(String(row.year)))
         .attr("width", row => Math.abs(x(row.change) - x(0)))
         .attr("height", y.bandwidth())
-        .attr("fill", row => row.change < 0 ? colors.orange : colors.blue)
+        .attr("fill", row => row.change < 0 ? colors.vermillion : colors.blue)
         .attr("tabindex", 0)
         .attr("aria-label", row =>
             `${row.year}: ${d3.format("+.2f")(row.change)}% from the previous year`
